@@ -31,3 +31,15 @@ Echotones, their installation for Supernova, uses 3D anaglyph technology to laye
 ![Marsh grasses and wading birds beneath a burst of lines](./levee-marsh.jpg)
 
 ![Marsh scene with a diamond-shaped window onto an archival image](./marsh-window.jpg)
+
+### At Supernova
+
+![Red and blue anaglyph images seen through an Echotones viewer](./viewer.jpg)
+
+![Visitor looking into an Echotones viewer beside the floor projection](./looking.jpg)
+
+![A child on a stool looking into a viewer](./kid.jpg)
+
+![Viewers on wooden stands around the park at Supernova](./park.jpg)
+
+![An Echotones viewer with the crowd behind it](./viewers.jpg)
