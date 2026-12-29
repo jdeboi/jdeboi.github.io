@@ -1,0 +1,97 @@
+---
+import { Image } from "astro:assets";
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { getCourses } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const courses = await getCourses();
+  return courses.map((course) => ({ params: { slug: course.id }, props: { course } }));
+}
+
+const { course } = Astro.props;
+const { title, description, cover, syllabus, projects } = course.data;
+const { Content } = await render(course);
+---
+
+<Base title={title} description={description} image={cover}>
+  <a class="back" href="/teaching/">‹ Teaching</a>
+
+  <h1>{title}</h1>
+  <p class="lede">{description}</p>
+  {syllabus && <p><a class="syllabus" href={syllabus}>Syllabus ›</a></p>}
+
+  <div class="prose"><Content /></div>
+
+  {
+    projects.length > 0 && (
+      <ul class="projects">
+        {projects.map((p) => (
+          <li>
+            {p.image ? (
+              <a href={p.url} tabindex="-1" aria-hidden="true">
+                <Image src={p.image} alt="" width={480} />
+              </a>
+            ) : (
+              <span class="placeholder" />
+            )}
+            <div>
+              <h2>
+                <a href={p.url}>{p.title}</a>
+              </h2>
+              <p>{p.description}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Base>
+
+<style>
+  .syllabus {
+    font-family: var(--font-mono);
+  }
+
+  .projects {
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .projects li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 1rem 2rem;
+    padding: 1.75rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .projects img,
+  .placeholder {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--surface);
+  }
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+  }
+
+  h2 a {
+    text-decoration: none;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  @media (max-width: 600px) {
+    .projects li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

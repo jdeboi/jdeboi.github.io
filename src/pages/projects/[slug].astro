@@ -1,0 +1,70 @@
+---
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { getProjects } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, prev: projects[i - 1], next: projects[i + 1] },
+  }));
+}
+
+const { project, prev, next } = Astro.props;
+const { title, summary, cover, tags, client } = project.data;
+const { Content } = await render(project);
+---
+
+<Base title={title} description={summary} image={cover}>
+  <a class="back" href="/projects/">‹ Projects</a>
+
+  <article>
+    <header>
+      <h1>{title}</h1>
+      {client && <p class="client">{client}</p>}
+      {
+        tags.length > 0 && (
+          <ul class="chips">
+            {tags.map((t) => (
+              <li class="chip">{t}</li>
+            ))}
+          </ul>
+        )
+      }
+    </header>
+
+    <div class="prose"><Content /></div>
+  </article>
+
+  <nav class="pager" aria-label="More projects">
+    {prev ? <a href={`/projects/${prev.id}/`}>‹ {prev.data.title}</a> : <span />}
+    {next && <a href={`/projects/${next.id}/`}>{next.data.title} ›</a>}
+  </nav>
+</Base>
+
+<style>
+  header {
+    margin-bottom: 2.5rem;
+  }
+
+  .client {
+    margin: 0 0 1rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+  }
+
+  .pager a {
+    text-decoration: none;
+  }
+</style>

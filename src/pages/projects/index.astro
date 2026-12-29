@@ -1,0 +1,142 @@
+---
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import { getProjects } from "../../lib/content";
+
+const projects = await getProjects();
+const categories = [...new Set(projects.flatMap((p) => p.data.categories))].sort();
+---
+
+<Base title="Projects">
+  <h1 class="visually-hidden">Projects</h1>
+
+  <ul class="chips filters" aria-label="Filter by category">
+    <li><button class="chip" data-filter="all" aria-pressed="true">all</button></li>
+    {
+      categories.map((c) => (
+        <li>
+          <button class="chip" data-filter={c} aria-pressed="false">
+            {c}
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+
+  <ul class="grid">
+    {
+      projects.map((p, i) => (
+        <li data-categories={p.data.categories.join(" ")}>
+          <a href={`/projects/${p.id}/`}>
+            <Image
+              src={p.data.cover}
+              alt={p.data.coverAlt}
+              widths={[400, 800]}
+              sizes="(min-width: 960px) 380px, (min-width: 600px) 50vw, 100vw"
+              loading={i < 6 ? "eager" : "lazy"}
+            />
+            <span class="title">{p.data.title}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-filter]");
+  const items = document.querySelectorAll<HTMLElement>(".grid > li");
+
+  function apply(filter: string) {
+    for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.filter === filter));
+    for (const li of items) {
+      li.hidden = filter !== "all" && !li.dataset.categories!.split(" ").includes(filter);
+    }
+  }
+
+  for (const b of buttons) {
+    b.addEventListener("click", () => {
+      const filter = b.dataset.filter!;
+      history.replaceState(null, "", filter === "all" ? location.pathname : `#${filter}`);
+      apply(filter);
+    });
+  }
+
+  const initial = decodeURIComponent(location.hash.slice(1));
+  if ([...buttons].some((b) => b.dataset.filter === initial)) apply(initial);
+</script>
+
+<style>
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .filters {
+    margin-bottom: 2rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .grid a {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--surface);
+    text-decoration: none;
+  }
+
+  .grid img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  .title {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgb(17 17 17 / 0.75);
+    color: var(--heading);
+    font-family: var(--font-mono);
+    font-size: 1.125rem;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .grid a:hover .title,
+  .grid a:focus-visible .title {
+    opacity: 1;
+  }
+
+  .grid a:hover img {
+    transform: scale(1.03);
+  }
+
+  /* Touch screens have no hover: show titles as a caption bar instead. */
+  @media (hover: none) {
+    .title {
+      inset: auto 0 0;
+      padding: 0.5rem 0.75rem;
+      opacity: 1;
+      font-size: 0.9375rem;
+      text-align: left;
+      place-items: start;
+    }
+  }
+</style>

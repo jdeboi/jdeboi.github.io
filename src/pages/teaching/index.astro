@@ -1,0 +1,75 @@
+---
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import { getCourses } from "../../lib/content";
+
+const courses = await getCourses();
+---
+
+<Base title="Teaching" description="High school computer science and makerspace curriculum by Jenna deBoisblanc.">
+  <h1>Teaching</h1>
+  <p class="lede">
+    I previously taught high school computer science and ran a makerspace where I offered electives at the
+    intersection of art, engineering, computer science, and design thinking. Feel free to iterate on
+    curriculum, syllabi, or projects, and please let me know if you have any feedback!
+  </p>
+
+  <ul class="courses">
+    {
+      courses.map((c) => (
+        <li>
+          <a href={`/teaching/${c.id}/`} tabindex="-1" aria-hidden="true">
+            <Image src={c.data.cover} alt="" width={480} />
+          </a>
+          <div>
+            <h2>
+              <a href={`/teaching/${c.id}/`}>{c.data.title}</a>
+            </h2>
+            <p>{c.data.description}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</Base>
+
+<style>
+  .courses {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .courses li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 1.5rem 2rem;
+    padding: 2rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .courses img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.5rem;
+  }
+
+  h2 a {
+    text-decoration: none;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  @media (max-width: 600px) {
+    .courses li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

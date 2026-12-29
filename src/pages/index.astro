@@ -1,0 +1,53 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../site";
+---
+
+<Base bare>
+  <script is:inline slot="head" src="https://cdn.jsdelivr.net/npm/p5@1.11.13/lib/p5.min.js" defer></script>
+  <script is:inline slot="head" src="/sketches/home/MossChain.js" defer></script>
+  <script is:inline slot="head" src="/sketches/home/sketch.js" defer></script>
+
+  <div id="home-canvas" aria-hidden="true"></div>
+
+  <div class="home-ui">
+    <h1>{site.title}</h1>
+    <nav aria-label="Main">
+      {site.nav.map(({ href, label }) => <a href={href}>{label}</a>)}
+    </nav>
+  </div>
+</Base>
+
+<style>
+  :global(body.bare) {
+    overflow: hidden;
+  }
+
+  #home-canvas {
+    position: fixed;
+    inset: 0;
+  }
+
+  .home-ui {
+    position: fixed;
+    left: var(--gutter);
+    bottom: clamp(1.5rem, 5vw, 2.5rem);
+    z-index: 1;
+  }
+
+  h1 {
+    margin-bottom: 1rem;
+    font-size: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  nav {
+    display: flex;
+    gap: 1.5rem;
+    font-family: var(--font-mono);
+  }
+
+  nav a {
+    text-decoration: none;
+    letter-spacing: 0.06em;
+  }
+</style>

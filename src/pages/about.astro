@@ -1,0 +1,80 @@
+---
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import { site } from "../site";
+import portrait from "../assets/spacelady.png";
+---
+
+<Base title="About">
+  <div class="about">
+    <div>
+      <h1>About</h1>
+      <p>
+        Jenna deBoisblanc (b. 1989) is a net artist, creative technologist, and former computer science teacher
+        from New Orleans. She received her undergraduate degree in physics from Pomona College and her MFA in
+        digital art from Tulane University. Her work has been shown at The Front, Good Children Gallery, the
+        Contemporary Arts Center New Orleans, Luna Fête, and on digital platforms including The Wrong Biennale
+        and SIGGRAPH. She has also worked with clients including the Florida Aquarium, Marriott, and Toyota.
+      </p>
+      <p>
+        She currently serves as Director of Data Dashboards at New Orleans Public Schools, where she builds and
+        maintains the <a href="https://data.nolapublicschools.com/">NOLA-PS Data Dashboard</a>.
+      </p>
+      <p>
+        Jenna is also the founder and curator of
+        <a href="https://www.publicaccessmemories.com/">Public Access Memories</a>, a virtual net art gallery
+        that situates digital artworks in their natural online environment.
+      </p>
+
+      <section class="contact">
+        <h2>Get in touch</h2>
+        <p>Interested in collaborating on an interactive audio-visual experience? Chatting about curriculum?</p>
+        <p>
+          <a class="email" data-user={site.email.user} data-domain={site.email.domain} href="#">
+            {site.email.user} [at] {site.email.domain}
+          </a>
+        </p>
+      </section>
+    </div>
+
+    <Image src={portrait} alt="Illustration of Jenna as a space lady" widths={[400, 800]} sizes="(min-width: 800px) 40vw, 90vw" />
+  </div>
+</Base>
+
+<script>
+  for (const a of document.querySelectorAll<HTMLAnchorElement>("a.email")) {
+    const address = `${a.dataset.user}@${a.dataset.domain}`;
+    a.href = `mailto:${address}`;
+    a.textContent = address;
+  }
+</script>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .contact {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .contact h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+  }
+
+  .email {
+    font-family: var(--font-mono);
+  }
+
+  @media (max-width: 800px) {
+    .about {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
