@@ -1,14 +1,19 @@
 ---
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import { getProjects } from "../../lib/content";
+import { getProjectPages, getProjects } from "../../lib/content";
 
 export async function getStaticPaths() {
-  const projects = await getProjects();
-  return projects.map((project, i) => ({
-    params: { slug: project.id },
-    props: { project, prev: projects[i - 1], next: projects[i + 1] },
-  }));
+  const grid = await getProjects();
+  const pages = await getProjectPages();
+  return pages.map((project) => {
+    // prev/next walk the grid; unlisted pages don't get them
+    const i = grid.findIndex((p) => p.id === project.id);
+    return {
+      params: { slug: project.id },
+      props: { project, prev: i >= 0 ? grid[i - 1] : undefined, next: i >= 0 ? grid[i + 1] : undefined },
+    };
+  });
 }
 
 const { project, prev, next } = Astro.props;

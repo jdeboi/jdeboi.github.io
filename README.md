@@ -25,7 +25,7 @@ npm run build    # static site in dist/
   categories: [installation, light]   # grid filters
   tags: [javascript]
   client: Optional
-  draft: false        # true hides it
+  status: published   # published | unlisted (page, not in grid) | archived (not built)
   ```
 
   The page lives at `/projects/<slug>/`. Video embeds are plain `<iframe>`s; CSS sizes them to 16:9.

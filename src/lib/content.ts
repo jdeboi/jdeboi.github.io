@@ -1,9 +1,19 @@
-import { getCollection } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
 
-/** Published projects in grid order. */
+type Project = CollectionEntry<"projects">;
+
+const byGridOrder = (a: Project, b: Project) => a.data.order - b.data.order || +b.data.date - +a.data.date;
+
+/** Projects shown in the grid, in grid order. */
 export async function getProjects() {
-  const all = await getCollection("projects", (p) => !p.data.draft);
-  return all.sort((a, b) => a.data.order - b.data.order || +b.data.date - +a.data.date);
+  const all = await getCollection("projects", (p) => p.data.status === "published");
+  return all.sort(byGridOrder);
+}
+
+/** Every project that gets a page: published and unlisted (archived ones aren't built). */
+export async function getProjectPages() {
+  const all = await getCollection("projects", (p) => p.data.status !== "archived");
+  return all.sort(byGridOrder);
 }
 
 /** Courses, newest first. */

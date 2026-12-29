@@ -19,7 +19,11 @@ const projects = defineCollection({
       categories: z.array(z.string()).default([]),
       tags: z.array(z.string()).default([]),
       client: z.string().optional(),
-      draft: z.boolean().default(false),
+      /**
+       * published: in the grid. unlisted: has a page (shareable link) but isn't in the grid.
+       * archived: kept in the repo but not built at all.
+       */
+      status: z.enum(["published", "unlisted", "archived"]).default("published"),
     }),
 });
 
